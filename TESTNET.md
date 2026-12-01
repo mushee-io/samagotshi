@@ -1,6 +1,6 @@
 # Base Sepolia pilot
 
-This is a test-only implementation, not a live deployment. Base Sepolia chain ID 84532. RPC https://sepolia.base.org and explorer https://sepolia.basescan.org. Use a dedicated, low-balance test wallet; never reuse a production key. The pilot defaults to 100 claims of 1,000 tSAMA (18 decimals). Eligible referred claims additionally pay 500 and burn 500. The referral must already have a confirmed claim.
+This is a test-only implementation, not a live deployment. Base Sepolia chain ID 84532. RPC https://sepolia.base.org and explorer https://sepolia.basescan.org. Use a dedicated, low-balance test wallet; never reuse a production key. The reward defaults to 1,000 tSAMA (18 decimals), with no participant cap. The initial token funding is illustrative; the owner can mint additional test tokens to replenish the distributor whenever needed. Eligible referred claims additionally pay 500 and burn 500. The referral must already have a confirmed claim.
 
 ## Compile and test
 Install Foundry and Python 3.10+. From repository root:
@@ -16,9 +16,14 @@ Obtain test ETH for a dedicated deployer/operator. Import a dedicated test accou
 ```sh
 forge create contracts/TestSamagotshi.sol:TestSamagotshi --rpc-url "$RPC" --account samagotshi-test --broadcast --constructor-args 200000000000000000000000
 # Set TOKEN to the printed address before the next command.
-forge create contracts/AirdropDistributor.sol:AirdropDistributor --rpc-url "$RPC" --account samagotshi-test --broadcast --constructor-args "$TOKEN" "$ADMIN" "$OPERATOR" 1000000000000000000000 100
+forge create contracts/AirdropDistributor.sol:AirdropDistributor --rpc-url "$RPC" --account samagotshi-test --broadcast --constructor-args "$TOKEN" "$ADMIN" "$OPERATOR" 1000000000000000000000
 # Set DISTRIBUTOR to the printed address. Fund it with test tokens.
 cast send "$TOKEN" "transfer(address,uint256)" "$DISTRIBUTOR" 200000000000000000000000 --rpc-url "$RPC" --account samagotshi-test
+```
+
+To replenish the distributor with test tokens using the token owner's test account:
+```sh
+cast send "$TOKEN" "mint(address,uint256)" "$DISTRIBUTOR" 200000000000000000000000 --rpc-url "$RPC" --account samagotshi-test
 ```
 
 ## Run the Telegram test bot
@@ -29,7 +34,6 @@ export TESTNET_RPC_URL=https://sepolia.base.org
 export TESTNET_DISTRIBUTOR="$DISTRIBUTOR"
 export TESTNET_DATABASE_PATH=testnet.sqlite3
 export CLAIM_AMOUNT=1000
-export TESTNET_CLAIM_CAP=100
 # Inject TESTNET_PRIVATE_KEY through a local secret manager (operator key only).
 python testnet_bot.py
 ```

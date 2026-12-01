@@ -15,10 +15,10 @@ WALLET = re.compile(r"^0x[0-9a-fA-F]{40}$")
 
 
 class Ledger:
-    def __init__(self, path, reward=1000, cap=600_000):
-        if reward <= 0 or reward % 2 or cap < 1:
-            raise ValueError("Reward must be positive and even; cap must be positive")
-        self.path, self.reward, self.cap = path, reward, cap
+    def __init__(self, path, reward=1000):
+        if reward <= 0 or reward % 2:
+            raise ValueError("Reward must be positive and even")
+        self.path, self.reward = path, reward
         with closing(self.connect()) as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;
@@ -78,8 +78,6 @@ class Ledger:
             user = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
             if not user or not user["wallet"]:
                 raise ValueError("Register your wallet first.")
-            if db.execute("SELECT COUNT(*) FROM claims").fetchone()[0] >= self.cap:
-                raise ValueError("The claim cap has been reached.")
             # Only already-claimed referrers earn rewards; eligibility is immutable.
             ref = user["referrer"]
             eligible = self.eligible_referrer(db, ref)
@@ -207,7 +205,7 @@ def main():
         raise SystemExit("Only simulation mode is implemented; live payouts are disabled.")
     tg = Telegram(os.environ["TELEGRAM_BOT_TOKEN"])
     ledger = Ledger(os.getenv("DATABASE_PATH", "samagotshi.sqlite3"),
-                    int(os.getenv("CLAIM_AMOUNT", "1000")), int(os.getenv("CLAIM_CAP", "600000")))
+                    int(os.getenv("CLAIM_AMOUNT", "1000")))
     bot = Bot(tg, ledger, os.environ["TELEGRAM_GROUP_ID"], os.environ["TELEGRAM_CHANNEL_ID"],
               os.environ["TELEGRAM_GROUP_URL"], os.environ["TELEGRAM_CHANNEL_URL"],
               os.getenv("X_URL", ""))

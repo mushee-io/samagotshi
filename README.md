@@ -11,7 +11,7 @@ Telegram-first airdrop bot. **Simulation MVP and undeployed Base Sepolia pilot.*
 6. Use `/referral` for a unique invitation link and simulated earnings.
 
 ## Pilot economics
-Example: 1,000 test units per claim, maximum 600,000 claims. An eligible referred claim adds a separate allocation of 1,000 units: 500 for the referrer and 500 marked for burn. The new user keeps their full 1,000. Only previously claimed referrers qualify. First registration fixes attribution. These are configurable example values, not final tokenomics.
+Example: 1,000 test units per claim, with no participant cap. An eligible referred claim adds a separate allocation of 1,000 units: 500 for the referrer and 500 marked for burn. The new user keeps their full 1,000. Only previously claimed referrers qualify. First registration fixes attribution. These are configurable example values, not final tokenomics.
 
 ## Run locally
 Requires Python 3.10+; no external Python packages.
@@ -22,6 +22,6 @@ Requires Python 3.10+; no external Python packages.
 - Run one polling instance with persistent SQLite storage; back up the database securely.
 
 ## Before mainnet
-Select chain and token contract, settle economics, verify wallet control, review anti-Sybil and applicable promotion rules, migrate to scalable persistent storage if needed, implement audited payout and burn operations with a durable transaction outbox, idempotency, receipt reconciliation, key management, and spend limits. Test on testnet and manually review a small pilot before opening the campaign. SQLite uniqueness alone does not prevent multi-account abuse. Do not enable production payouts without a security review.
+Select chain and token contract, settle economics, verify wallet control, review anti-Sybil and applicable promotion rules, migrate to scalable persistent storage if needed, implement audited payout and burn operations with a durable transaction outbox, idempotency, receipt reconciliation, key management, and spend limits. Test on testnet and manually verify the pilot end to end before announcing the campaign. SQLite uniqueness alone does not prevent multi-account abuse. Do not enable production payouts without a security review.
 
 Never request users' seed phrases or private keys. No personal wallet records belong in this public repository.

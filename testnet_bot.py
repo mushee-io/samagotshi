@@ -16,14 +16,14 @@ def fn(name, inputs, outputs, mutability="view"):
 
 ABI = [
     fn("distribute", [("claimId","bytes32"),("recipient","address"),("referrer","address")], [], "nonpayable"),
-    fn("claimAmount", [], ["uint256"]), fn("maxClaims", [], ["uint256"]),
+    fn("claimAmount", [], ["uint256"]),
     fn("token", [], ["address"]), fn("DISTRIBUTOR_ROLE", [], ["bytes32"]),
     fn("hasRole", [("role","bytes32"),("account","address")], ["bool"]),
 ]
 ZERO = "0x" + "0"*40
 
 class TestnetLedger(Ledger):
-    def __init__(self, path, reward, cap, rpc, address, key):
+    def __init__(self, path, reward, rpc, address, key):
         self.w3 = Web3(Web3.HTTPProvider(rpc, request_kwargs={"timeout": 20}))
         if self.w3.eth.chain_id != CHAIN_ID:
             raise RuntimeError("Refusing non-Base-Sepolia RPC")
@@ -34,11 +34,9 @@ class TestnetLedger(Ledger):
         self.units = 10**18
         if self.contract.functions.claimAmount().call() != reward*self.units:
             raise RuntimeError("Distributor claim amount mismatch")
-        if self.contract.functions.maxClaims().call() != cap:
-            raise RuntimeError("Distributor cap mismatch")
         if not self.contract.functions.hasRole(self.contract.functions.DISTRIBUTOR_ROLE().call(), self.signer.address).call():
             raise RuntimeError("Test signer lacks distributor role")
-        super().__init__(path, reward, cap)
+        super().__init__(path, reward)
         with closing(self.connect()) as db, db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS test_config (binding TEXT PRIMARY KEY);
@@ -50,7 +48,7 @@ class TestnetLedger(Ledger):
                     state TEXT NOT NULL DEFAULT 'queued'
                 );
             """)
-            binding = f"{CHAIN_ID}:{self.contract.address}:{self.signer.address}:{reward}:{cap}"
+            binding = f"{CHAIN_ID}:{self.contract.address}:{self.signer.address}:{reward}"
             old = db.execute("SELECT binding FROM test_config").fetchone()
             if old and old[0] != binding:
                 raise RuntimeError("Database bound to different campaign")
@@ -164,7 +162,7 @@ def main():
     if os.getenv("PAYOUT_MODE") != "base_sepolia":
         raise SystemExit("Set PAYOUT_MODE=base_sepolia explicitly.")
     ledger = TestnetLedger(os.getenv("TESTNET_DATABASE_PATH","testnet.sqlite3"),
-        int(os.getenv("CLAIM_AMOUNT","1000")),int(os.getenv("TESTNET_CLAIM_CAP","100")),
+        int(os.getenv("CLAIM_AMOUNT","1000")),
         os.getenv("TESTNET_RPC_URL","https://sepolia.base.org"),
         os.environ["TESTNET_DISTRIBUTOR"],os.environ["TESTNET_PRIVATE_KEY"])
     tg=Telegram(os.environ["TELEGRAM_BOT_TOKEN"])

@@ -19,7 +19,6 @@ contract AirdropDistributor is AccessControl, Pausable, ReentrancyGuard {
     bytes32 public constant DISTRIBUTOR_ROLE = keccak256("DISTRIBUTOR_ROLE");
     IBurnableToken public immutable token;
     uint256 public immutable claimAmount;
-    uint256 public immutable maxClaims;
     uint256 public claims;
     mapping(bytes32 => bool) public processed;
     mapping(address => bool) public claimedWallet;
@@ -28,21 +27,19 @@ contract AirdropDistributor is AccessControl, Pausable, ReentrancyGuard {
     error InvalidClaim();
     error InvalidReferrer();
     error ClaimAlreadyProcessed();
-    error CampaignFull();
     error UnexpectedTokenBehavior();
 
     event Distributed(bytes32 indexed claimId, address indexed recipient,
         address indexed referrer, uint256 amount, uint256 referralAmount, uint256 burned);
 
     constructor(IBurnableToken token_, address admin, address operator,
-        uint256 claimAmount_, uint256 maxClaims_) {
+        uint256 claimAmount_) {
         if (address(token_).code.length == 0 || admin == address(0) ||
             operator == address(0) || claimAmount_ == 0 ||
-            claimAmount_ % 2 != 0 || maxClaims_ == 0 ||
+            claimAmount_ % 2 != 0 ||
             claimAmount_ > type(uint256).max / 2) revert InvalidConfig();
         token = token_;
         claimAmount = claimAmount_;
-        maxClaims = maxClaims_;
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(DISTRIBUTOR_ROLE, operator);
     }
@@ -55,7 +52,6 @@ contract AirdropDistributor is AccessControl, Pausable, ReentrancyGuard {
         if (claimId == bytes32(0) || recipient == address(0) ||
             recipient == address(this)) revert InvalidClaim();
         if (processed[claimId] || claimedWallet[recipient]) revert ClaimAlreadyProcessed();
-        if (claims >= maxClaims) revert CampaignFull();
         if (referrer != address(0) &&
             (referrer == recipient || !claimedWallet[referrer])) revert InvalidReferrer();
 

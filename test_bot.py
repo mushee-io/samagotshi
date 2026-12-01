@@ -10,7 +10,7 @@ def wallet(n):
 class LedgerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.ledger = Ledger(str(Path(self.tmp.name) / "test.sqlite3"), reward=1000, cap=3)
+        self.ledger = Ledger(str(Path(self.tmp.name) / "test.sqlite3"), reward=1000)
     def tearDown(self):
         self.tmp.cleanup()
     def user(self, uid, ref=None):
@@ -46,13 +46,11 @@ class LedgerTests(unittest.TestCase):
         result, _ = self.ledger.claim(2)
         self.assertIsNone(result["referrer"])
         self.assertEqual(result["referral_amount"], 0)
-    def test_cap(self):
-        for uid in range(1, 5):
+    def test_no_participant_limit(self):
+        for uid in range(1, 105):
             self.user(uid)
-        for uid in range(1, 4):
-            self.ledger.claim(uid)
-        with self.assertRaises(ValueError):
-            self.ledger.claim(4)
+            _, fresh = self.ledger.claim(uid)
+            self.assertTrue(fresh)
     def test_concurrent_duplicate(self):
         self.user(1)
         with ThreadPoolExecutor(max_workers=4) as pool:

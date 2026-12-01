@@ -12,8 +12,8 @@ contract AirdropDistributorTest {
 
     function setUp() public {
         token = new TestSamagotshi(10000 ether);
-        distributor = new AirdropDistributor(IBurnableToken(address(token)), address(this), address(this), REWARD, 2);
-        token.transfer(address(distributor), 4000 ether);
+        distributor = new AirdropDistributor(IBurnableToken(address(token)), address(this), address(this), REWARD);
+        token.transfer(address(distributor), 5000 ether);
     }
 
     function testReferralAndTrueBurn() public {
@@ -22,18 +22,18 @@ contract AirdropDistributorTest {
         require(token.balanceOf(ALICE) == 1500 ether, "referral");
         require(token.balanceOf(BOB) == 1000 ether, "claim");
         require(token.totalSupply() == 9500 ether, "burn");
-        require(token.balanceOf(address(distributor)) == 1000 ether, "balance");
+        require(token.balanceOf(address(distributor)) == 2000 ether, "balance");
     }
 
-    function testDuplicateAndCap() public {
+    function testDuplicatesAndAdditionalClaims() public {
         distributor.distribute(bytes32(uint256(1)), ALICE, address(0));
         (bool id,) = address(distributor).call(abi.encodeCall(distributor.distribute,(bytes32(uint256(1)),BOB,address(0))));
         require(!id, "duplicate ID");
         (bool wallet,) = address(distributor).call(abi.encodeCall(distributor.distribute,(bytes32(uint256(2)),ALICE,address(0))));
         require(!wallet, "duplicate wallet");
         distributor.distribute(bytes32(uint256(2)), BOB, ALICE);
-        (bool cap,) = address(distributor).call(abi.encodeCall(distributor.distribute,(bytes32(uint256(3)),address(0x123),ALICE)));
-        require(!cap, "cap");
+        distributor.distribute(bytes32(uint256(3)), address(0x123), ALICE);
+        require(distributor.claims() == 3, "third claim");
     }
 
     function testPauseAndUnclaimedReferrer() public {
