@@ -1,6 +1,6 @@
 # Samagotshi
 
-Telegram-first airdrop bot. **Simulation MVP only.** No token deployment, real transfer, burn, or final chain selection.
+Telegram-first airdrop bot. **Simulation MVP and undeployed Base Sepolia pilot.** See [TESTNET.md](TESTNET.md) for testnet deployment and verification. No real-value token deployment or mainnet launch.
 
 ## User flow
 1. Start the bot privately.
@@ -18,7 +18,7 @@ Requires Python 3.10+; no external Python packages.
 - Create a bot via BotFather, and make it an administrator in both required Telegram chats.
 - Copy .env.example to .env, populate the variables locally, and export them using your shell or deployment host. On Bash: `set -a; source .env; set +a`. Do not commit secrets.
 - Run `python bot.py` and message the bot privately.
-- Run `python -m unittest -v` for ledger tests.
+- Run `python -m unittest -v test_bot` for ledger tests.
 - Run one polling instance with persistent SQLite storage; back up the database securely.
 
 ## Before mainnet
