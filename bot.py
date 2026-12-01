@@ -65,6 +65,10 @@ class Ledger:
             except sqlite3.IntegrityError:
                 raise ValueError("That wallet is already registered.") from None
 
+    def eligible_referrer(self, db, ref):
+        return ref is not None and db.execute(
+            "SELECT 1 FROM claims WHERE user_id=?", (ref,)).fetchone()
+
     def claim(self, uid):
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
@@ -78,8 +82,7 @@ class Ledger:
                 raise ValueError("The claim cap has been reached.")
             # Only already-claimed referrers earn rewards; eligibility is immutable.
             ref = user["referrer"]
-            eligible = ref is not None and db.execute(
-                "SELECT 1 FROM claims WHERE user_id=?", (ref,)).fetchone()
+            eligible = self.eligible_referrer(db, ref)
             ref = ref if eligible else None
             half = self.reward // 2 if eligible else 0
             db.execute("""INSERT INTO claims(user_id,amount,referrer,referral_amount,burn_amount)
