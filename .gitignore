@@ -6,3 +6,8 @@
 __pycache__/
 .venv/
 *.pyc
+
+/out/
+/cache/
+/lib/
+/broadcast/
