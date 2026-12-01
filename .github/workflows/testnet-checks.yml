@@ -1,0 +1,25 @@
+name: Testnet checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-testnet.txt
+      - run: python -m compileall -q bot.py testnet_bot.py
+      - run: python -c 'import testnet_bot; assert testnet_bot.CHAIN_ID == 84532'
+      - run: python -m unittest -v
+  solidity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-git
+      - run: forge test -vv
